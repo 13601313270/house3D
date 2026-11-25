@@ -2924,7 +2924,7 @@ button {
 
   // overflow: hidden; // 不能添加overflow: hidden;不然添加弹窗向右展开二级，被隐藏
   .toolbar {
-    overflow-x: auto;
+    overflow-x: visible;// 不能auto哦，如果是auto，则新增的下拉框不见了。
 
     &::-webkit-scrollbar {
       display: none;
