@@ -295,7 +295,7 @@ const handleSubmit = async () => {
             console.log('response---6', insertData)
             message.success(t('ai3d.submitSuccess'), { duration: 6000 })
 
-            // 刷新积分数量
+            // 刷新点数数量
             request.get('/video/user/info').then(res => {
               // console.log(res)
               if (res.status === 200) {
@@ -346,7 +346,7 @@ const handleSubmit = async () => {
           resultText.value = t('ai3d.taskSubmitted')
           message.success(t('ai3d.submitSuccess'), { duration: 6000 })
 
-          // 刷新积分数量
+          // 刷新点数数量
           request.get('/video/user/info').then(res => {
             // console.log(res)
             if (res.status === 200) {

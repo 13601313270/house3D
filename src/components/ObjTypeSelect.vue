@@ -382,7 +382,7 @@ async function chooseOtherUserObj(item: otherUserObjItem) {
       })
       if (buyResult.result) {
         alert(t('file.buySuccess'))
-        // 刷新积分数量
+        // 刷新点数数量
         request.get('/video/user/info').then(res => {
           console.log(res)
           if (res.status === 200) {
