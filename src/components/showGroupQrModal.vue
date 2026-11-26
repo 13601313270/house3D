@@ -34,18 +34,18 @@
                 <span>{{ t('community.benefit4') }}</span>
               </div>
             </div>
-            <div class="community-modal-reward">
-              <span class="reward-value">{{ t('community.reward') }}</span>
-              <span class="reward-desc">{{ t('community.rewardDesc') }}</span>
-            </div>
           </div>
           <div class="community-modal-qr">
             <div class="community-modal-qr-title">{{ t('community.qrTitle') }}</div>
             <div class="community-qr">
               <img v-if="qrUrl" :src="qrUrl" alt="Community QR Code" />
             </div>
-            <div class="community-modal-qr-footer">
+            <!-- <div class="community-modal-qr-footer">
               <span v-for="(line, i) in qrFooterLines" :key="i">{{ line }}<br v-if="i < qrFooterLines.length - 1" /></span>
+            </div> -->
+            <div class="community-modal-reward">
+              <span class="reward-value">{{ t('community.reward') }}</span>
+              <span class="reward-desc">{{ t('community.rewardDesc') }}</span>
             </div>
             <button type="button" class="community-modal-later" @click="closeModal">{{ t('community.later') }}</button>
           </div>
@@ -134,6 +134,7 @@ const closeModal = () => {
   grid-template-columns: minmax(0px, 1fr) 244px;
   gap: 30px;
   padding: 30px 32px;
+  align-items: center;
 }
 
 .community-modal-icon {
