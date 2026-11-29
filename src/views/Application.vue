@@ -143,13 +143,13 @@
         </div>
       </div>
     </div>
-    <div v-if="showDouble11Banner" class="double11-top-banner">
+    <!-- <div v-if="showDouble11Banner" class="double11-top-banner">
       <span class="banner-tag">{{ t('double11.tag') }}</span>
       <span class="banner-title">{{ t('double11.title') }}</span>
       <span class="banner-date">{{ t('double11.date') }}</span>
       <span class="banner-cta" @click="showVipModal">{{ t('double11.cta') }}</span>
       <span class="banner-close" @click="showDouble11Banner = false">×</span>
-    </div>
+    </div> -->
     <div v-if="showCommunityBubble" class="community-bubble animate-fade-in">
       <button class="community-bubble-close" @click="showCommunityBubble = false" aria-label="关闭">×</button>
       <div class="community-bubble-header">
@@ -2506,74 +2506,74 @@ window.showLoginDialog = showLoginDialog;
   }
 }
 
-.double11-top-banner {
-  height: 34px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: #F7F7F5;
-  padding: 0 20px;
-  border-bottom: 1px solid #E8E8E5;
-  font-size: 13px;
-  gap: 14px;
-  flex-wrap: nowrap;
-  position: relative;
+// .double11-top-banner {
+//   height: 34px;
+//   display: flex;
+//   align-items: center;
+//   justify-content: center;
+//   background-color: #F7F7F5;
+//   padding: 0 20px;
+//   border-bottom: 1px solid #E8E8E5;
+//   font-size: 13px;
+//   gap: 14px;
+//   flex-wrap: nowrap;
+//   position: relative;
 
-  .banner-tag {
-    color: #5b5bd6;
-    font-weight: 600;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
+//   .banner-tag {
+//     color: #5b5bd6;
+//     font-weight: 600;
+//     white-space: nowrap;
+//     flex-shrink: 0;
+//   }
 
-  .banner-title {
-    color: #222;
-    font-weight: 700;
-    white-space: nowrap;
-  }
+//   .banner-title {
+//     color: #222;
+//     font-weight: 700;
+//     white-space: nowrap;
+//   }
 
-  .banner-date {
-    color: #999;
-    font-size: 12px;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
+//   .banner-date {
+//     color: #999;
+//     font-size: 12px;
+//     white-space: nowrap;
+//     flex-shrink: 0;
+//   }
 
-  .banner-cta {
-    color: #5b5bd6;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-    flex-shrink: 0;
+//   .banner-cta {
+//     color: #5b5bd6;
+//     font-weight: 600;
+//     cursor: pointer;
+//     white-space: nowrap;
+//     flex-shrink: 0;
 
-    &:hover {
-      text-decoration: underline;
-    }
-  }
+//     &:hover {
+//       text-decoration: underline;
+//     }
+//   }
 
-  .banner-close {
-    position: absolute;
-    top: 0;
-    right: 0;
-    // margin-left: auto;
-    width: 35px;
-    height: 35px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #999;
-    font-size: 16px;
-    cursor: pointer;
-    border-radius: 4px;
-    flex-shrink: 0;
-    line-height: 1;
+//   .banner-close {
+//     position: absolute;
+//     top: 0;
+//     right: 0;
+//     // margin-left: auto;
+//     width: 35px;
+//     height: 35px;
+//     display: flex;
+//     align-items: center;
+//     justify-content: center;
+//     color: #999;
+//     font-size: 16px;
+//     cursor: pointer;
+//     border-radius: 4px;
+//     flex-shrink: 0;
+//     line-height: 1;
 
-    &:hover {
-      color: #333;
-      background: rgba(0, 0, 0, 0.06);
-    }
-  }
-}
+//     &:hover {
+//       color: #333;
+//       background: rgba(0, 0, 0, 0.06);
+//     }
+//   }
+// }
 
 .community-bubble {
   position: fixed;

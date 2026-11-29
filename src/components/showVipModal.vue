@@ -49,11 +49,11 @@
                       <polyline points="20 6 9 17 4 12"></polyline>
                     </svg>
                   </div>
-                  <div v-if="item.id === 'monthly'" class="double11-monthly-bonus">
+                  <!-- <div v-if="item.id === 'monthly'" class="double11-monthly-bonus">
                     <div class="bonus-tag">摄影棚 · 双十一特别活动</div>
                     <div class="bonus-title">购买1个月 Pro，额外赠送1个月</div>
                     <div class="bonus-note">活动截止 2026.11.30</div>
-                  </div>
+                  </div> -->
                 </div>
               </div>
             </div>
