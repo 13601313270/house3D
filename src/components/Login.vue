@@ -123,6 +123,7 @@
 import axios from 'axios';
 import { ref, computed } from 'vue'
 import { getInitialLang, Lang, t } from '@/i18n'
+import { trackEvent } from '@/utils/analytics'
 
 const emit = defineEmits<{
   (e: 'close'): void
@@ -372,7 +373,7 @@ const handleLogin = async () => {
     if (result.data.result) {
       localStorage.setItem('token', result.data.token)
       emit('login', email.value, password.value)
-      window.gtag('event', 'loginFinish', { result: true })
+      trackEvent('loginFinish', { result: true })
     } else {
       errorMsg.value = result.data.msg
       alert(result.data.message)

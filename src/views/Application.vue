@@ -407,6 +407,7 @@ import ShowVipModal from '@/components/showVipModal.vue'
 import AiImageToModel from '@/components/AiImageToModel.vue'
 import WorldState from '@/utils/worldState';
 import { editItem } from '@/utils/editItem';
+import { trackEvent } from '@/utils/analytics';
 import WorldGroup, { EnvironmentConfig } from '@/world/world';
 import { PlaneGroupData } from '@/entities/planeGroup/index.d';
 import canvas2DSceneManage from '@/utils/canvas2DSceneManage'
@@ -582,7 +583,7 @@ const editMode = computed<EditMode>(() => store.state.main.editMode)
 function setEditMode(mode: EditMode) {
   store.dispatch('main/setEditMode', mode)
   if (mode === 'animation') {
-    window.gtag('event', 'editMode', { mode })
+    trackEvent('editMode', { mode })
   }
   timelineState.isPlaying = mode === 'animation';
   if (mode === 'scene') {
@@ -1116,7 +1117,7 @@ async function handleCloseConfirmSave() {
 const loadProgramFileInputRef = ref<HTMLInputElement | null>(null)
 
 const triggerImportFile = () => {
-  window.gtag('event', 'triggerImportFile')
+  trackEvent('triggerImportFile')
   const inputDom = document.createElement('input')
   inputDom.type = 'file'
   inputDom.accept = '.fbx,.obj,.glb'
@@ -1885,7 +1886,7 @@ watch(() => editMode.value, () => {
 })
 
 function exportImage() {
-  window.gtag('event', 'exportImageClick')
+  trackEvent('exportImageClick')
   exportCustomWidth.value = ''
   showExportImageModal.value = true
 }
@@ -2091,7 +2092,7 @@ function changeGlobalEditGroup() {
   contextMenu.value = null
 }
 function showAiPic() {
-  window.gtag('event', 'showAiPicClick')
+  trackEvent('showAiPicClick')
   if (canvas3DRef2.value) {
     const imageData = canvas3DRef2.value.getImageData()
     const initialImage = new Image()
@@ -2182,19 +2183,19 @@ function handleAddAnimation(data: { typeKey: string; modelValue: Record<string, 
 }
 function showLoginDialog() {
   showLogin.value = true
-  window.gtag('event', 'showLoginDialog')
+  trackEvent('showLoginDialog')
 }
 function showPayModal() {
-  window.gtag('event', 'clickBuyCoinButton')
+  trackEvent('clickBuyCoinButton')
   payModalIsShow.value = true
 }
 function showVipModal() {
-  window.gtag('event', 'showVipModal')
-  window.gtag('event', 'double11CtaClickAdmin')
+  trackEvent('showVipModal')
+  trackEvent('double11CtaClickAdmin')
   vipModalIsShow.value = true;
 }
 function openCommunityModal() {
-  window.gtag('event', 'editorCommunityClick')
+  trackEvent('editorCommunityClick')
   showGroupQrModal.value = true;
 }
 function LockObj(value: boolean) {

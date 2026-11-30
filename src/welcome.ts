@@ -4,6 +4,7 @@ import Login from './components/Login.vue'
 import ShowVipModal from './components/showVipModal.vue'
 import store from './store'
 import { setLang } from './i18n'
+import { trackEvent } from './utils/analytics'
 
 // 入口页面决定语言：enIndex.html → en，其他（index.html）→ zh
 const path = location.pathname.toLowerCase()
@@ -63,7 +64,7 @@ createApp({
       ctas.forEach(el => {
         el.addEventListener('click', () => {
           console.log('[welcome.ts] CTA click, hasToken:', hasToken())
-          window.gtag('event', 'double11CtaClick')
+          trackEvent('double11CtaClick')
           if (hasToken()) {
             // 预加载 userInfo 到 store（供 ShowVipModal 内部 handlePay 使用）
             import('./utils/request').then(async ({ default: request }) => {
