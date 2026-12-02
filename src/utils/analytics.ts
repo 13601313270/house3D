@@ -20,7 +20,6 @@ function shouldSkip(): boolean {
 }
 
 export function trackEvent(action: string, params?: Record<string, any>): void {
-  debugger
   if (shouldSkip()) {
     console.log(`[analytics] skipped (domain/${SKIP_KEY}):`, action, params)
     return

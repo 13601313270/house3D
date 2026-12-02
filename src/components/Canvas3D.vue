@@ -99,6 +99,7 @@ const emit = defineEmits<{
   (e: 'update:cameraState', value: CameraState | OrthographicCamera): void
   (e: 'objectHover', object: THREE.Object3D | null): void
   (e: 'objectClick', object: THREE.Object3D | null): void
+  (e: 'objectContextMenu', entity: BaseEntityClass<any> | null): void
 }>()
 
 const containerRef = ref<HTMLDivElement | null>(null)
@@ -111,6 +112,7 @@ let camera: THREE.PerspectiveCamera | THREE.OrthographicCamera | null = null
 let renderer: THREE.WebGLRenderer | null = null
 const raycaster: THREE.Raycaster = new THREE.Raycaster()
 raycaster.layers.set(2)
+let lastHoveredEntity: BaseEntityClass<any> | null = null
 
 const cameraStateZ = ref<CameraState | OrthographicCamera>({
   targetPositionX: 0,
@@ -676,6 +678,8 @@ const initThree = () => {
 
         // @ts-ignore
         const hoveredObject = raycastObjects([...allBoundingBox, ...allLastTextBox], e)
+        // @ts-ignore
+        lastHoveredEntity = hoveredObject ? (hoveredObject.entity as BaseEntityClass<any>) : null
         if (hoveredObject) {
           // 移动对象
           // @ts-ignore
@@ -692,17 +696,6 @@ const initThree = () => {
 
     container.addEventListener('wheel', (e) => {
       e.preventDefault();
-      // if (props.cameraType === 'orthographic') {
-      //   if ('size' in cameraStateZ.value) {
-      //     const zoomSpeed = 0.001;
-      //     const delta = e.deltaY * zoomSpeed;
-      //     const newSize = Math.max(1, Math.min(1000, cameraStateZ.value.size * (1 + delta)));
-      //     cameraStateZ.value.size = newSize;
-      //     console.log(newSize)
-      //     updateCameraAngel();
-      //     emitCameraState()
-      //   }
-      // }
       if ('radius' in cameraStateZ.value) {
         const zoomSpeed = 0.001;
         const delta = e.deltaY * zoomSpeed;
@@ -715,6 +708,8 @@ const initThree = () => {
 
     container.addEventListener('contextmenu', (e) => {
       e.preventDefault();
+      console.log('lastHoveredEntity', lastHoveredEntity)
+      emit('objectContextMenu', lastHoveredEntity);
     });
 
     container.addEventListener('click', () => {
