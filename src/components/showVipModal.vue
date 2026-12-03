@@ -28,7 +28,7 @@
                 <span class="desc">{{ t('vip.priceLocked') }}</span>
               </div>
               <div class="vipList">
-                <div class="vipItem" :class="{ active: selectedVip === item.id, recommend: item.recommend }"
+                <div class="vipItem" :class="{ active: selectedVip === item.id }"
                   v-for="item in vipPrices" :key="item.id" @click="selectedVip = item.id">
                   <div class="recommendTag" v-if="item.recommend">{{ t('vip.recommend') }}</div>
                   <div class="vipBadge">{{ tPlanTitle(item) }}</div>
@@ -392,21 +392,16 @@ window.addEventListener('focus', handleFocus)
           align-items: center;
           text-align: center;
 
-          &.recommend {
-            background: linear-gradient(135deg, #fff8e6 0%, #fff0cc 100%);
-            border-color: #fff1c4;
-
-            .recommendTag {
-              position: absolute;
-              top: -10px;
-              right: -6px;
-              background: linear-gradient(135deg, #ff9a3c 0%, #ff7e1f 100%);
-              color: white;
-              font-size: 10px;
-              padding: 2px 8px;
-              border-radius: 10px;
-              font-weight: bold;
-            }
+          .recommendTag {
+            position: absolute;
+            top: -10px;
+            right: -6px;
+            background: linear-gradient(135deg, #ff9a3c 0%, #ff7e1f 100%);
+            color: white;
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: bold;
           }
 
           .vipBadge {
@@ -571,6 +566,7 @@ window.addEventListener('focus', handleFocus)
             height: 36px;
             border-radius: 8px;
             margin-right: 12px;
+            overflow: hidden;
 
             >img {
               height: 36px;
