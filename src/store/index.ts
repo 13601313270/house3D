@@ -2,14 +2,17 @@ import { createStore } from 'vuex'
 
 type EditMode = 'scene' | 'animation'
 
+export type UserInfo = {
+  id: number
+  email: string
+  getJoinGroupMoney: boolean
+  money: number
+  vipEndDate: string,
+  isUsedInitialDiscount: boolean
+}
+
 type IState = {
-  userInfo: {
-    email: string
-    getJoinGroupMoney: boolean
-    id: number
-    money: number
-    vipEndDate: string,
-  },
+  userInfo: UserInfo,
   editMode: EditMode,
   saveByFile: boolean,
   hasUnsavedChanges: boolean,
@@ -34,7 +37,7 @@ const main = {
     hasUnsavedChanges: (state: IState) => state.hasUnsavedChanges,
   },
   mutations: {
-    set_user_info(state: IState, userInfo: any) {
+    set_user_info(state: IState, userInfo: UserInfo) {
       state.userInfo = userInfo;
     },
     set_edit_mode(state: IState, editMode: EditMode) {
@@ -48,7 +51,7 @@ const main = {
     },
   },
   actions: {
-    setUserInfo({ commit }: any, userInfo: any) {
+    setUserInfo({ commit }: any, userInfo: UserInfo) {
       return commit('set_user_info', userInfo);
     },
     setEditMode({ commit }: any, editMode: EditMode) {

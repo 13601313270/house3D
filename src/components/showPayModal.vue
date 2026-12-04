@@ -61,11 +61,16 @@
             <div class="sectionTitle">{{ t('pay.payMethod') }}</div>
             <div class="payList">
               <div class="payItem" :class="{ active: selectedPay === 'alipay' }" @click="selectedPay = 'alipay'">
-                <div class="payIcon alipay"></div>
-                <div class="payName">{{ t('pay.payName.alipay') }}</div>
+                <div class="payIcon">
+                  <img src="https://gw.alipayobjects.com/mdn/rms_9e4c39/afts/img/A*Qys_QIJfGPgAAAAAAAAAAAAAARQnAQ"
+                    alt="支付宝" />
+                </div>
+                <!-- <div class="payName">{{ t('pay.payName.alipay') }}</div> -->
               </div>
               <div class="payItem" :class="{ active: selectedPay === 'wechat' }" @click="selectedPay = 'wechat'">
-                <div class="payIcon wechat"></div>
+                <div class="payIcon">
+                  <img src="https://res.wx.qq.com/a/wx_fed/assets/res/OTE0YTAw.png" alt="微信支付" />
+                </div>
                 <div class="payName">{{ t('pay.payName.wechat') }}</div>
               </div>
             </div>
@@ -208,10 +213,26 @@ const checkPaymentStatus = async () => {
 
 const handlePay = async () => {
   const payType = selectedPay.value
-  const userInfo = store.state.main.userInfo as any
+  const userInfo = store.state.main.userInfo
+
   if (!userInfo || !userInfo.id) {
     message.error(t('pay.pleaseLogin') || '请先登录')
     return
+  }
+
+  // 如果是没用过新用户优惠，而且是选择的10块钱那个
+  if (!userInfo.isUsedInitialDiscount && selectedAmount.value === 10) {
+    const matchOption = options.find(v => v.amount === selectedAmount.value);
+    console.log('matchOption', matchOption)
+    if (matchOption) {
+      const { data: vipTypeList } = await request.get('https://api.studying1v1.com/video/vipTypeList')
+      const recommendVipType = vipTypeList.find((v: any) => {
+        return v.price <= matchOption.amount && v.giveMoney >= matchOption?.credits
+      })
+      // 存在会员比充值更便宜的会员，提醒用户
+      console.log('更合适的会员', recommendVipType)
+      return
+    }
   }
 
   if (payType === 'alipay') {
@@ -490,45 +511,13 @@ window.addEventListener('focus', handleFocus)
         }
 
         .payIcon {
-          width: 22px;
-          height: 22px;
+          height: 24px;
           border-radius: 4px;
-          background-size: contain;
-          background-repeat: no-repeat;
-          background-position: center;
+          overflow: hidden;
 
-          &.alipay {
-            background-color: #1677ff;
-            border-radius: 50%;
-            position: relative;
-
-            &::after {
-              content: '支';
-              position: absolute;
-              top: 50%;
-              left: 50%;
-              transform: translate(-50%, -50%);
-              color: #fff;
-              font-size: 12px;
-              font-weight: 600;
-            }
-          }
-
-          &.wechat {
-            background-color: #07c160;
-            border-radius: 50%;
-            position: relative;
-
-            &::after {
-              content: '微';
-              position: absolute;
-              top: 50%;
-              left: 50%;
-              transform: translate(-50%, -50%);
-              color: #fff;
-              font-size: 12px;
-              font-weight: 600;
-            }
+          >img {
+            height: 24px;
+            object-fit: contain;
           }
         }
 
