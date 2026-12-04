@@ -338,6 +338,15 @@ const en: Record<string, string> = {
   'pay.wechatPay.tip': 'Please scan the QR code with WeChat to complete payment',
   'pay.wechatPay.polling': 'Waiting for payment...',
   'pay.wechatPay.fail': 'WeChat payment creation failed, please try again later',
+  'pay.recommendVip.badge': 'New User Exclusive',
+  'pay.recommendVip.title': 'Same credits, get a full Pro membership too.',
+  'pay.recommendVip.desc': 'Buying {0} AI credits alone costs within ¥{1}; now get one month of Pro membership included.',
+  'pay.recommendVip.normalLabel': 'Credits only',
+  'pay.recommendVip.proLabel': 'New User PRO',
+  'pay.recommendVip.proTag': '1-month Pro',
+  'pay.recommendVip.cta': 'Activate Pro for ¥{0}',
+  'pay.recommendVip.skip': 'Continue to buy {0} credits',
+  'pay.recommendVip.footer': 'One-time purchase, no auto-renewal. Reverts to free version after one month; standard monthly Pro can be purchased manually.',
 
   // AI Generation (aiPic)
   'aipic.back': 'Back to Workspace',

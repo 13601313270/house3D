@@ -338,6 +338,15 @@ const zh: Record<string, string> = {
   'pay.wechatPay.tip': '请使用微信扫描二维码完成支付',
   'pay.wechatPay.polling': '等待支付结果...',
   'pay.wechatPay.fail': '微信支付创建失败，请稍后重试',
+  'pay.recommendVip.badge': '新用户专享',
+  'pay.recommendVip.title': '同样点数，多一整套 Pro 权益。',
+  'pay.recommendVip.desc': '单买 {0} AI 点数需 ¥{1} 以内，还能同时获得一个月 Pro。',
+  'pay.recommendVip.normalLabel': '仅购买点数',
+  'pay.recommendVip.proLabel': '新用户 PRO',
+  'pay.recommendVip.proTag': '一个月 Pro',
+  'pay.recommendVip.cta': '¥{0} 开通 Pro',
+  'pay.recommendVip.skip': '继续购买 {0} 点',
+  'pay.recommendVip.footer': '一次性购买，不会自动续费。一个月后恢复免费版，可手动购买标准月 Pro。',
 
   // AI Generation (aiPic)
   'aipic.back': '返回工作台',

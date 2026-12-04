@@ -2,101 +2,127 @@
   <teleport to="#teleport">
     <div class="showPayModal" @click.self="closeModal">
       <div class="showPayModalInner">
-        <div class="header">
-          <div class="headerTexts">
-            <div class="title">{{ t('pay.title') }}</div>
-            <div class="subtitle">{{ t('pay.subtitle') }}</div>
+        <!-- 新用户优惠推荐弹窗 -->
+        <div v-if="recommendVipVisible" class="recommendVipPanel">
+          <div class="recommendVipClose" @click="recommendSkipPay">×</div>
+          <div class="recommendVipBadge">{{ t('pay.recommendVip.badge') }}</div>
+          <div class="recommendVipTitle">{{ t('pay.recommendVip.title') }}</div>
+          <div class="recommendVipDesc">{{ t('pay.recommendVip.desc', recommendVipData?.giveMoney ?? 100, recommendVipData?.price ?? 9.9) }}</div>
+
+          <div class="recommendVipCards">
+            <div class="recommendVipCard normal">
+              <div class="cardLabel">{{ t('pay.recommendVip.normalLabel') }}</div>
+              <div class="cardPrice">¥{{ selectedAmount }}</div>
+              <div class="cardCredits">{{ selectedAmount * 10 }} {{ t('pay.credits') }}</div>
+            </div>
+            <div class="recommendVipCard pro">
+              <div class="cardLabelPro">{{ t('pay.recommendVip.proLabel') }}</div>
+              <div class="cardPrice">¥{{ recommendVipData?.price ?? 9.9 }}</div>
+              <div class="cardCredits">{{ recommendVipData?.giveMoney ?? 100 }} {{ t('pay.credits') }} · {{ t('pay.recommendVip.proTag') }}</div>
+            </div>
           </div>
-          <button class="closeBtn" @click="closeModal">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
+
+          <button class="recommendVipBtn" @click="recommendOpenVip">
+            {{ t('pay.recommendVip.cta', recommendVipData?.price ?? 9.9) }}
           </button>
+          <div class="recommendVipSkip" @click="recommendSkipPay">{{ t('pay.recommendVip.skip', selectedAmount * 10) }}</div>
+          <div class="recommendVipFooter">{{ t('pay.recommendVip.footer') }}</div>
         </div>
 
-        <div v-if="checkStatus === 'checking'" class="checkingState">
-          <div class="spinner"></div>
-          <div class="checkingText">{{ t('pay.checking') }}</div>
-        </div>
-        <div v-else-if="checkStatus === 'unpaid'" class="unpaidState">
-          <div class="unpaidIcon"></div>
-          <div class="unpaidText">{{ t('pay.unpaid') }}</div>
-          <button class="retryButton" @click="checkPaymentStatus">{{ t('pay.retry') }}</button>
-          <button class="cancelButton" @click="closeModal">{{ t('pay.cancel') }}</button>
-        </div>
-        <div v-else>
-          <div class="currentRow">
-            <span class="currentLabel">{{ t('pay.currentCredits') }}</span>
-            <span class="currentValue">{{ currentCredits }}</span>
+        <template v-else>
+          <div class="header">
+            <div class="headerTexts">
+              <div class="title">{{ t('pay.title') }}</div>
+              <div class="subtitle">{{ t('pay.subtitle') }}</div>
+            </div>
+            <button class="closeBtn" @click="closeModal">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
           </div>
 
-          <div class="amountList">
-            <div v-for="opt in options" :key="opt.amount" class="amountItem"
-              :class="{ active: selectedAmount === opt.amount }" @click="selectedAmount = opt.amount">
-              <div class="radio" :class="{ checked: selectedAmount === opt.amount }">
-                <div v-if="selectedAmount === opt.amount" class="radioDot"></div>
+          <div v-if="wechatQrVisible" class="wechatQrOverlay" @click.self="stopPollingAndHideQr">
+            <div class="wechatQrPanel">
+              <div class="wechatQrClose" @click="stopPollingAndHideQr">×</div>
+              <div class="wechatQrTitle">{{ t('pay.wechatPay.title') }}</div>
+              <div class="wechatQrBox">
+                <img :src="wechatQrUrl" alt="微信支付二维码" />
               </div>
-              <div class="itemLeft">
-                <span class="itemCredits">{{ opt.credits.toLocaleString() }}{{ t('pay.credits') }}</span>
-                <span v-if="opt.recommend" class="recommendTag">{{ t('pay.recommend') }}</span>
+              <div class="wechatQrTip">{{ t('pay.wechatPay.tip') }}</div>
+              <div v-if="wechatPolling" class="wechatQrPolling">
+                <div class="spinner small"></div>
+                <span>{{ t('pay.wechatPay.polling') }}</span>
               </div>
-              <div class="itemPrice">¥{{ opt.amount }}</div>
             </div>
           </div>
-
-          <div class="previewRow">
-            <div class="previewLine">
-              <span class="previewLabel">{{ t('pay.afterPurchase') }}</span>
-              <span class="previewValue plus">+{{ purchaseCredits.toLocaleString() }} {{ t('pay.credits') }}</span>
-            </div>
-            <div class="previewLine">
-              <span class="previewLabel">{{ t('pay.balance') }}</span>
-              <span class="previewValue">{{ finalCredits.toLocaleString() }} {{ t('pay.credits') }}</span>
-            </div>
+          <div v-else-if="checkStatus === 'checking'" class="checkingState">
+            <div class="spinner"></div>
+            <div class="checkingText">{{ t('pay.checking') }}</div>
           </div>
+          <div v-else-if="checkStatus === 'unpaid'" class="unpaidState">
+            <div class="unpaidIcon"></div>
+            <div class="unpaidText">{{ t('pay.unpaid') }}</div>
+            <button class="retryButton" @click="checkPaymentStatus">{{ t('pay.retry') }}</button>
+            <button class="cancelButton" @click="closeModal">{{ t('pay.cancel') }}</button>
+          </div>
+          <div v-else>
+            <div class="currentRow">
+              <span class="currentLabel">{{ t('pay.currentCredits') }}</span>
+              <span class="currentValue">{{ currentCredits }}</span>
+            </div>
 
-          <div class="paySection">
-            <div class="sectionTitle">{{ t('pay.payMethod') }}</div>
-            <div class="payList">
-              <div class="payItem" :class="{ active: selectedPay === 'alipay' }" @click="selectedPay = 'alipay'">
-                <div class="payIcon">
-                  <img src="https://gw.alipayobjects.com/mdn/rms_9e4c39/afts/img/A*Qys_QIJfGPgAAAAAAAAAAAAAARQnAQ"
-                    alt="支付宝" />
+            <div class="amountList">
+              <div v-for="opt in options" :key="opt.amount" class="amountItem"
+                :class="{ active: selectedAmount === opt.amount }" @click="selectedAmount = opt.amount">
+                <div class="radio" :class="{ checked: selectedAmount === opt.amount }">
+                  <div v-if="selectedAmount === opt.amount" class="radioDot"></div>
                 </div>
-                <!-- <div class="payName">{{ t('pay.payName.alipay') }}</div> -->
-              </div>
-              <div class="payItem" :class="{ active: selectedPay === 'wechat' }" @click="selectedPay = 'wechat'">
-                <div class="payIcon">
-                  <img src="https://res.wx.qq.com/a/wx_fed/assets/res/OTE0YTAw.png" alt="微信支付" />
+                <div class="itemLeft">
+                  <span class="itemCredits">{{ opt.credits.toLocaleString() }}{{ t('pay.credits') }}</span>
+                  <span v-if="opt.recommend" class="recommendTag">{{ t('pay.recommend') }}</span>
                 </div>
-                <div class="payName">{{ t('pay.payName.wechat') }}</div>
+                <div class="itemPrice">¥{{ opt.amount }}</div>
               </div>
             </div>
-          </div>
 
-          <button class="buyButton" @click="handlePay()">
-            {{ t('pay.buyNow') }} · ¥{{ selectedAmount }}
-          </button>
-          <div class="footer">{{ t('pay.footer') }}</div>
-        </div>
+            <div class="previewRow">
+              <div class="previewLine">
+                <span class="previewLabel">{{ t('pay.afterPurchase') }}</span>
+                <span class="previewValue plus">+{{ purchaseCredits.toLocaleString() }} {{ t('pay.credits') }}</span>
+              </div>
+              <div class="previewLine">
+                <span class="previewLabel">{{ t('pay.balance') }}</span>
+                <span class="previewValue">{{ finalCredits.toLocaleString() }} {{ t('pay.credits') }}</span>
+              </div>
+            </div>
 
-        <!-- 微信扫码支付弹窗 -->
-        <div v-if="wechatQrVisible" class="wechatQrOverlay" @click.self="stopPollingAndHideQr">
-          <div class="wechatQrPanel">
-            <div class="wechatQrClose" @click="stopPollingAndHideQr">×</div>
-            <div class="wechatQrTitle">{{ t('pay.wechatPay.title') }}</div>
-            <div class="wechatQrBox">
-              <img :src="wechatQrUrl" alt="微信支付二维码" />
+            <div class="paySection">
+              <div class="sectionTitle">{{ t('pay.payMethod') }}</div>
+              <div class="payList">
+                <div class="payItem" :class="{ active: selectedPay === 'alipay' }" @click="selectedPay = 'alipay'">
+                  <div class="payIcon">
+                    <img src="https://gw.alipayobjects.com/mdn/rms_9e4c39/afts/img/A*Qys_QIJfGPgAAAAAAAAAAAAAARQnAQ"
+                      alt="支付宝" />
+                  </div>
+                </div>
+                <div class="payItem" :class="{ active: selectedPay === 'wechat' }" @click="selectedPay = 'wechat'">
+                  <div class="payIcon">
+                    <img src="https://res.wx.qq.com/a/wx_fed/assets/res/OTE0YTAw.png" alt="微信支付" />
+                  </div>
+                  <div class="payName">{{ t('pay.payName.wechat') }}</div>
+                </div>
+              </div>
             </div>
-            <div class="wechatQrTip">{{ t('pay.wechatPay.tip') }}</div>
-            <div v-if="wechatPolling" class="wechatQrPolling">
-              <div class="spinner small"></div>
-              <span>{{ t('pay.wechatPay.polling') }}</span>
-            </div>
+
+            <button class="buyButton" @click="handlePay()">
+              {{ t('pay.buyNow') }} · ¥{{ selectedAmount }}
+            </button>
+            <div class="footer">{{ t('pay.footer') }}</div>
           </div>
-        </div>
+        </template>
       </div>
     </div>
   </teleport>
@@ -138,6 +164,55 @@ const wechatQrUrl = ref<string>('')
 const wechatQrVisible = ref<boolean>(false)
 const wechatPolling = ref<boolean>(false)
 let pollingTimer: ReturnType<typeof setInterval> | null = null
+
+// 推荐优惠弹窗
+interface VipType {
+  id: number
+  price: number
+  giveMoney: number
+  name?: string
+  dayNum?: number
+}
+const recommendVipVisible = ref(false)
+const recommendVipData = ref<VipType | null>(null)
+const recommendSkipPay = async () => {
+  recommendVipVisible.value = false
+  await doCreditsPay()
+}
+const recommendOpenVip = async () => {
+  const vipData = recommendVipData.value
+  if (!vipData) return
+  recommendVipVisible.value = false
+
+  const userInfo = store.state.main.userInfo as any
+  if (!userInfo || !userInfo.id) {
+    message.error(t('pay.pleaseLogin') || '请先登录')
+    return
+  }
+
+  if (selectedPay.value === 'alipay') {
+    const res = await request.get('https://api.studying1v1.com/video/alipay/createVipOrder?uid=' + userInfo.id + '&vipType=' + vipData.id)
+    orderId.value = res.data as number
+    window.open('https://api.studying1v1.com/video/alipay/pay?orderId=' + orderId.value, '_blank')
+    checkStatus.value = 'checking'
+  } else {
+    try {
+      const { data: res } = await request.get('https://api.studying1v1.com/video/wechatPay/codeUrl?uid=' + userInfo.id + '&vipType=' + vipData.id)
+      if (res && res.status && res.code_url) {
+        orderId.value = res.order_id
+        wechatQrUrl.value = buildQrImgUrl(res.code_url)
+        wechatQrVisible.value = true
+        checkStatus.value = 'checking'
+        startPolling(checkPaymentStatus)
+      } else {
+        message.error(t('pay.wechatPay.fail') || '微信支付创建失败')
+      }
+    } catch (error: any) {
+      console.error('vip wechat pay error', error)
+      message.error(t('pay.wechatPay.fail') || '微信支付创建失败，请稍后重试')
+    }
+  }
+}
 
 /** 用在线 API 生成二维码图片 URL，零依赖 */
 function buildQrImgUrl(data: string, size = 220) {
@@ -211,29 +286,9 @@ const checkPaymentStatus = async () => {
   }
 }
 
-const handlePay = async () => {
+const doCreditsPay = async () => {
+  const userInfo = store.state.main.userInfo as any
   const payType = selectedPay.value
-  const userInfo = store.state.main.userInfo
-
-  if (!userInfo || !userInfo.id) {
-    message.error(t('pay.pleaseLogin') || '请先登录')
-    return
-  }
-
-  // 如果是没用过新用户优惠，而且是选择的10块钱那个
-  if (!userInfo.isUsedInitialDiscount && selectedAmount.value === 10) {
-    const matchOption = options.find(v => v.amount === selectedAmount.value);
-    console.log('matchOption', matchOption)
-    if (matchOption) {
-      const { data: vipTypeList } = await request.get('https://api.studying1v1.com/video/vipTypeList')
-      const recommendVipType = vipTypeList.find((v: any) => {
-        return v.price <= matchOption.amount && v.giveMoney >= matchOption?.credits
-      })
-      // 存在会员比充值更便宜的会员，提醒用户
-      console.log('更合适的会员', recommendVipType)
-      return
-    }
-  }
 
   if (payType === 'alipay') {
     const res = await request.get('https://api.studying1v1.com/video/alipay/createOrder?uid=' + userInfo.id + '&price=' + selectedAmount.value)
@@ -257,6 +312,34 @@ const handlePay = async () => {
       message.error(t('pay.wechatPay.fail') || '微信支付创建失败，请稍后重试')
     }
   }
+}
+
+const handlePay = async () => {
+  const userInfo = store.state.main.userInfo
+
+  if (!userInfo || !userInfo.id) {
+    message.error(t('pay.pleaseLogin') || '请先登录')
+    return
+  }
+
+  // 如果是没用过新用户优惠，而且是选择的10块钱那个
+  if (!userInfo.isUsedInitialDiscount && selectedAmount.value === 10) {
+    const matchOption = options.find(v => v.amount === selectedAmount.value);
+    if (matchOption) {
+      const { data: vipTypeList } = await request.get('https://api.studying1v1.com/video/vipTypeList')
+      const recommendVipType = vipTypeList.find((v: any) => {
+        return v.price <= matchOption.amount && v.giveMoney >= matchOption?.credits
+      })
+      // 存在会员比充值更便宜的会员，提醒用户
+      if (recommendVipType) {
+        recommendVipData.value = recommendVipType
+        recommendVipVisible.value = true
+        return
+      }
+    }
+  }
+
+  await doCreditsPay()
 }
 
 onUnmounted(() => {
@@ -740,6 +823,165 @@ window.addEventListener('focus', handleFocus)
             border-width: 2px;
           }
         }
+      }
+    }
+
+    .recommendVipPanel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 28px;
+
+      .recommendVipClose {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: #999;
+        font-size: 22px;
+        line-height: 1;
+        border-radius: 4px;
+        transition: all 0.15s;
+
+        &:hover {
+          color: #333;
+          background: #f0f0f0;
+        }
+      }
+
+      .recommendVipBadge {
+        display: inline-block;
+        align-self: flex-start;
+        font-size: 13px;
+        font-weight: 600;
+        color: #7c5cfc;
+        background: #f4f1ff;
+        padding: 4px 10px;
+        border-radius: 4px;
+        margin-bottom: 12px;
+      }
+
+      .recommendVipTitle {
+        font-size: 22px;
+        font-weight: 700;
+        color: #1a1a1a;
+        line-height: 1.3;
+        margin-bottom: 10px;
+      }
+
+      .recommendVipDesc {
+        font-size: 14px;
+        color: #666;
+        line-height: 1.6;
+        margin-bottom: 20px;
+      }
+
+      .recommendVipCards {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 20px;
+
+        .recommendVipCard {
+          flex: 1;
+          padding: 16px;
+          border-radius: 10px;
+          transition: all 0.15s;
+
+          &.normal {
+            background: #f7f7f8;
+            border: 1px solid transparent;
+
+            .cardLabel {
+              font-size: 12px;
+              color: #999;
+              margin-bottom: 8px;
+            }
+
+            .cardPrice {
+              font-size: 26px;
+              font-weight: 700;
+              color: #999;
+              margin-bottom: 4px;
+            }
+
+            .cardCredits {
+              font-size: 12px;
+              color: #aaa;
+            }
+          }
+
+          &.pro {
+            background: #f4f1ff;
+            border: 1.5px solid #7c5cfc;
+
+            .cardLabelPro {
+              font-size: 12px;
+              font-weight: 600;
+              color: #7c5cfc;
+              margin-bottom: 8px;
+            }
+
+            .cardPrice {
+              font-size: 26px;
+              font-weight: 700;
+              color: #7c5cfc;
+              margin-bottom: 4px;
+            }
+
+            .cardCredits {
+              font-size: 12px;
+              color: #7c5cfc;
+            }
+          }
+        }
+      }
+
+      .recommendVipBtn {
+        width: 100%;
+        height: 48px;
+        background: #7c5cfc;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+        transition: all 0.15s;
+
+        &:hover {
+          background: #6a4ce0;
+        }
+
+        &:active {
+          transform: scale(0.99);
+        }
+      }
+
+      .recommendVipSkip {
+        text-align: center;
+        font-size: 13px;
+        color: #666;
+        margin-top: 14px;
+        cursor: pointer;
+        transition: color 0.15s;
+
+        &:hover {
+          color: #7c5cfc;
+        }
+      }
+
+      .recommendVipFooter {
+        text-align: center;
+        font-size: 11px;
+        color: #bbb;
+        margin-top: 10px;
+        line-height: 1.5;
       }
     }
   }
