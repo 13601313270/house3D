@@ -46,7 +46,6 @@
 
           <div v-if="wechatQrVisible" class="wechatQrOverlay" @click.self="stopPollingAndHideQr">
             <div class="wechatQrPanel">
-              <div class="wechatQrClose" @click="stopPollingAndHideQr">×</div>
               <div class="wechatQrTitle">{{ t('pay.wechatPay.title') }}</div>
               <div class="wechatQrBox">
                 <img :src="wechatQrUrl" alt="微信支付二维码" />
@@ -743,7 +742,6 @@ window.addEventListener('focus', handleFocus)
     }
 
     .wechatQrOverlay {
-      position: absolute;
       inset: 0;
       background: rgba(255, 255, 255, 0.95);
       border-radius: 16px;
