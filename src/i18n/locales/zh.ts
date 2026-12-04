@@ -331,6 +331,13 @@ const zh: Record<string, string> = {
   'pay.retry': '重新验证',
   'pay.cancel': '取消',
   'pay.success': '支付成功！',
+  'pay.payMethod': '支付方式',
+  'pay.payName.alipay': '支付宝',
+  'pay.payName.wechat': '微信支付',
+  'pay.wechatPay.title': '微信扫码支付',
+  'pay.wechatPay.tip': '请使用微信扫描二维码完成支付',
+  'pay.wechatPay.polling': '等待支付结果...',
+  'pay.wechatPay.fail': '微信支付创建失败，请稍后重试',
 
   // AI Generation (aiPic)
   'aipic.back': '返回工作台',

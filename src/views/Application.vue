@@ -2296,6 +2296,7 @@ window.showLoginDialog = showLoginDialog;
       cursor: pointer;
       color: rgba(255, 255, 255, 0.9);
       font-family: inherit;
+      flex-shrink: 0;
 
       .tip {
         font-size: 14px;

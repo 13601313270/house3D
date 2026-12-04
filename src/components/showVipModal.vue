@@ -5,10 +5,10 @@
         <div class="showVipModalInner">
           <img class="closeBtn" src="@/assets/close.svg" @click="closeModal" />
           <div class="title">{{ t('vip.title') }}</div>
-          <div v-if="checkStatus === 'checking'" class="checkingState">
-            <div class="spinner"></div>
-            <div class="checkingText">{{ t('vip.checking') }}</div>
-          </div>
+          <template v-if="checkStatus === 'checking'">
+            <!-- <div class="spinner"></div>
+            <div class="checkingText">{{ t('vip.checking') }}</div> -->
+          </template>
           <div v-else-if="checkStatus === 'unpaid'" class="unpaidState">
             <div class="unpaidIcon"></div>
             <div class="unpaidText">{{ t('vip.unpaid') }}</div>
@@ -79,7 +79,6 @@
           <!-- 微信扫码支付弹窗 -->
           <div v-if="wechatQrVisible" class="wechatQrOverlay" @click.self="stopPollingAndHideQr">
             <div class="wechatQrPanel">
-              <img class="wechatQrClose" src="@/assets/close.svg" @click="stopPollingAndHideQr" />
               <div class="wechatQrTitle">{{ t('vip.wechatPay.title') }}</div>
               <div class="wechatQrBox">
                 <img :src="wechatQrUrl" alt="微信支付二维码" />

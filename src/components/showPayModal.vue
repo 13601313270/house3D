@@ -57,10 +57,40 @@
             </div>
           </div>
 
-          <button class="buyButton" @click="handlePay('alipay')">
+          <div class="paySection">
+            <div class="sectionTitle">{{ t('pay.payMethod') }}</div>
+            <div class="payList">
+              <div class="payItem" :class="{ active: selectedPay === 'alipay' }" @click="selectedPay = 'alipay'">
+                <div class="payIcon alipay"></div>
+                <div class="payName">{{ t('pay.payName.alipay') }}</div>
+              </div>
+              <div class="payItem" :class="{ active: selectedPay === 'wechat' }" @click="selectedPay = 'wechat'">
+                <div class="payIcon wechat"></div>
+                <div class="payName">{{ t('pay.payName.wechat') }}</div>
+              </div>
+            </div>
+          </div>
+
+          <button class="buyButton" @click="handlePay()">
             {{ t('pay.buyNow') }} · ¥{{ selectedAmount }}
           </button>
           <div class="footer">{{ t('pay.footer') }}</div>
+        </div>
+
+        <!-- 微信扫码支付弹窗 -->
+        <div v-if="wechatQrVisible" class="wechatQrOverlay" @click.self="stopPollingAndHideQr">
+          <div class="wechatQrPanel">
+            <div class="wechatQrClose" @click="stopPollingAndHideQr">×</div>
+            <div class="wechatQrTitle">{{ t('pay.wechatPay.title') }}</div>
+            <div class="wechatQrBox">
+              <img :src="wechatQrUrl" alt="微信支付二维码" />
+            </div>
+            <div class="wechatQrTip">{{ t('pay.wechatPay.tip') }}</div>
+            <div v-if="wechatPolling" class="wechatQrPolling">
+              <div class="spinner small"></div>
+              <span>{{ t('pay.wechatPay.polling') }}</span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -94,8 +124,39 @@ const options: Option[] = [
 ]
 
 const selectedAmount = ref(100)
+const selectedPay = ref<'alipay' | 'wechat'>('alipay')
 const orderId = ref<number | null>(null)
 const checkStatus = ref<'idle' | 'checking' | 'unpaid'>('idle')
+
+// 微信扫码支付相关
+const wechatQrUrl = ref<string>('')
+const wechatQrVisible = ref<boolean>(false)
+const wechatPolling = ref<boolean>(false)
+let pollingTimer: ReturnType<typeof setInterval> | null = null
+
+/** 用在线 API 生成二维码图片 URL，零依赖 */
+function buildQrImgUrl(data: string, size = 220) {
+  return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=0&data=${encodeURIComponent(data)}`
+}
+
+function startPolling(checkFn: () => Promise<void>, interval = 3000) {
+  stopPolling()
+  wechatPolling.value = true
+  pollingTimer = setInterval(checkFn, interval)
+}
+
+function stopPolling() {
+  if (pollingTimer) {
+    clearInterval(pollingTimer)
+    pollingTimer = null
+  }
+  wechatPolling.value = false
+}
+
+const stopPollingAndHideQr = () => {
+  stopPolling()
+  wechatQrVisible.value = false
+}
 
 const currentCredits = computed(() => {
   const ui = store.state.main.userInfo as any
@@ -106,6 +167,8 @@ const purchaseCredits = computed(() => selectedAmount.value * 10)
 const finalCredits = computed(() => currentCredits.value + purchaseCredits.value)
 
 const closeModal = () => {
+  stopPolling()
+  wechatQrVisible.value = false
   emit('close')
 }
 
@@ -120,7 +183,10 @@ const checkPaymentStatus = async () => {
   checkStatus.value = 'checking'
 
   try {
-    const { data } = await request.get('/video/alipay/checkIsPay', {
+    const checkApi = selectedPay.value === 'wechat'
+      ? '/video/wechatPay/checkIsPay'
+      : '/video/alipay/checkIsPay'
+    const { data } = await request.get(checkApi, {
       params: {
         out_trade_no: orderId.value
       }
@@ -128,6 +194,8 @@ const checkPaymentStatus = async () => {
 
     if (data && data.status && data.isPay) {
       message.success(t('pay.success'))
+      stopPolling()
+      wechatQrVisible.value = false
       emit('paySuccess')
     } else {
       checkStatus.value = 'unpaid'
@@ -138,19 +206,40 @@ const checkPaymentStatus = async () => {
   }
 }
 
-const handlePay = async (payType: 'alipay' | 'wechat') => {
-  const userInfo = store.state.main.userInfo
-  if (userInfo && (userInfo as any).id) {
-    if (payType === 'alipay') {
-      const res = await request.get('https://api.studying1v1.com/video/alipay/createOrder?uid=' + (userInfo as any).id + '&price=' + selectedAmount.value)
-      orderId.value = res.data as number;
-      window.open('https://api.studying1v1.com/video/alipay/pay?orderId=' + orderId.value, '_blank')
-      checkStatus.value = 'checking'
+const handlePay = async () => {
+  const payType = selectedPay.value
+  const userInfo = store.state.main.userInfo as any
+  if (!userInfo || !userInfo.id) {
+    message.error(t('pay.pleaseLogin') || '请先登录')
+    return
+  }
+
+  if (payType === 'alipay') {
+    const res = await request.get('https://api.studying1v1.com/video/alipay/createOrder?uid=' + userInfo.id + '&price=' + selectedAmount.value)
+    orderId.value = res.data as number;
+    window.open('https://api.studying1v1.com/video/alipay/pay?orderId=' + orderId.value, '_blank')
+    checkStatus.value = 'checking'
+  } else if (payType === 'wechat') {
+    try {
+      const { data: res } = await request.get('https://api.studying1v1.com/video/wechatPay/createOrder?price=' + selectedAmount.value)
+      if (res && res.status && res.code_url) {
+        orderId.value = res.order_id
+        wechatQrUrl.value = buildQrImgUrl(res.code_url)
+        wechatQrVisible.value = true
+        checkStatus.value = 'checking'
+        startPolling(checkPaymentStatus)
+      } else {
+        message.error(t('pay.wechatPay.fail') || '获取微信支付二维码失败')
+      }
+    } catch (error: any) {
+      console.error('wechat pay error', error)
+      message.error(t('pay.wechatPay.fail') || '微信支付创建失败，请稍后重试')
     }
   }
 }
 
 onUnmounted(() => {
+  stopPolling()
   window.removeEventListener('focus', handleFocus)
 })
 
@@ -363,6 +452,99 @@ window.addEventListener('focus', handleFocus)
       }
     }
 
+    .paySection {
+      margin-bottom: 16px;
+
+      .sectionTitle {
+        font-size: 13px;
+        color: #666;
+        margin-bottom: 10px;
+      }
+
+      .payList {
+        display: flex;
+        gap: 10px;
+      }
+
+      .payItem {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px;
+        background: #fff;
+        border: 1px solid #e8e8e5;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.15s;
+        font-family: inherit;
+
+        &:hover {
+          border-color: #ddd;
+        }
+
+        &.active {
+          border-color: #7c5cfc;
+          background: #f4f1ff;
+        }
+
+        .payIcon {
+          width: 22px;
+          height: 22px;
+          border-radius: 4px;
+          background-size: contain;
+          background-repeat: no-repeat;
+          background-position: center;
+
+          &.alipay {
+            background-color: #1677ff;
+            border-radius: 50%;
+            position: relative;
+
+            &::after {
+              content: '支';
+              position: absolute;
+              top: 50%;
+              left: 50%;
+              transform: translate(-50%, -50%);
+              color: #fff;
+              font-size: 12px;
+              font-weight: 600;
+            }
+          }
+
+          &.wechat {
+            background-color: #07c160;
+            border-radius: 50%;
+            position: relative;
+
+            &::after {
+              content: '微';
+              position: absolute;
+              top: 50%;
+              left: 50%;
+              transform: translate(-50%, -50%);
+              color: #fff;
+              font-size: 12px;
+              font-weight: 600;
+            }
+          }
+        }
+
+        .payName {
+          font-size: 14px;
+          color: #333;
+          font-weight: 500;
+        }
+
+        &.active .payName {
+          color: #7c5cfc;
+          font-weight: 600;
+        }
+      }
+    }
+
     .buyButton {
       width: 100%;
       height: 40px;
@@ -484,6 +666,90 @@ window.addEventListener('focus', handleFocus)
 
         &:hover {
           background: #e8e8e8;
+        }
+      }
+    }
+
+    .wechatQrOverlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+
+      .wechatQrPanel {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 24px 20px;
+
+        .wechatQrClose {
+          position: absolute;
+          top: 0;
+          right: 0;
+          width: 28px;
+          height: 28px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          color: #999;
+          font-size: 22px;
+          line-height: 1;
+          border-radius: 4px;
+          transition: all 0.15s;
+
+          &:hover {
+            color: #333;
+            background: #f0f0f0;
+          }
+        }
+
+        .wechatQrTitle {
+          font-size: 16px;
+          font-weight: bold;
+          color: #333;
+          margin-bottom: 14px;
+        }
+
+        .wechatQrBox {
+          width: 200px;
+          height: 200px;
+          padding: 8px;
+          background: #fff;
+          border: 1px solid #e8e8e5;
+          border-radius: 8px;
+
+          img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+          }
+        }
+
+        .wechatQrTip {
+          margin-top: 14px;
+          font-size: 13px;
+          color: #666;
+        }
+
+        .wechatQrPolling {
+          margin-top: 10px;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          font-size: 12px;
+          color: #888;
+
+          .spinner.small {
+            width: 14px;
+            height: 14px;
+            border-width: 2px;
+          }
         }
       }
     }

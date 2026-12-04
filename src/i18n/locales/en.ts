@@ -331,6 +331,13 @@ const en: Record<string, string> = {
   'pay.retry': 'Retry',
   'pay.cancel': 'Cancel',
   'pay.success': 'Payment successful!',
+  'pay.payMethod': 'Payment Method',
+  'pay.payName.alipay': 'Alipay',
+  'pay.payName.wechat': 'WeChat Pay',
+  'pay.wechatPay.title': 'Scan QR Code with WeChat',
+  'pay.wechatPay.tip': 'Please scan the QR code with WeChat to complete payment',
+  'pay.wechatPay.polling': 'Waiting for payment...',
+  'pay.wechatPay.fail': 'WeChat payment creation failed, please try again later',
 
   // AI Generation (aiPic)
   'aipic.back': 'Back to Workspace',
